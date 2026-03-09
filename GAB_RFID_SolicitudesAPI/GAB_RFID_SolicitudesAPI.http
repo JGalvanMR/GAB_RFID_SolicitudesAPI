@@ -1,0 +1,6 @@
+@GAB_RFID_SolicitudesAPI_HostAddress = http://localhost:5218
+
+GET {{GAB_RFID_SolicitudesAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
