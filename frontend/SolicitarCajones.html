@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal de Solicitud - GAB Irapuato</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        /* ========== ESTILOS GLOBALES ========== */
+        :root {
+            --color-primary: #0440B8;
+            --color-primary-dark: #033396;
+            --color-secondary: #6c757d;
+            --color-success: #28a745;
+            --color-warning: #ffc107;
+            --color-danger: #dc3545;
+        }
+
+        /* ========== ESTILOS LOGIN ========== */
+        .login-body {
+            background: linear-gradient(135deg, #0440B8 0%, #001a4d 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-card {
+            max-width: 420px;
+            width: 100%;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .login-header {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .login-header i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: var(--color-warning);
+        }
+
+        .login-body-inner {
+            background: white;
+            padding: 30px;
+        }
+
+        /* ========== ESTILOS APP PRINCIPAL ========== */
+        .app-body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .main-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .navbar-top {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+            padding: 15px 20px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .form-section {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .required:after {
+            content: " *";
+            color: var(--color-danger);
+        }
+
+        .btn-gab {
+            background: var(--color-primary);
+            color: white;
+            font-weight: 600;
+            padding: 12px 30px;
+            border-radius: 8px;
+            border: none;
+            transition: all 0.3s;
+        }
+
+        .btn-gab:hover {
+            background: var(--color-primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(4, 64, 184, 0.3);
+        }
+
+        .info-box {
+            background: #e8f4ff;
+            border-left: 4px solid var(--color-primary);
+            padding: 15px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 20px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-solicitada {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-aprobada {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-transito {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .status-completa {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-recibida {
+            background: #d1d1d1;
+            color: #333;
+        }
+
+        .status-parcial {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .readonly-input {
+            background-color: #e9ecef !important;
+            cursor: not-allowed;
+        }
+
+        .editable:hover {
+            background-color: rgba(255, 193, 7, 0.1);
+            cursor: pointer;
+        }
+
+        .edicion-activa {
+            background-color: #fff3cd !important;
+        }
+
+        #appContainer {
+            display: none;
+        }
+
+        .d-none {
+            display: none;
+        }
+
+        /* ========== AUTOCOMPLETADO ========== */
+        .autocomplete-container {
+            position: relative;
+            width: 100%;
+        }
+
+        .autocomplete-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            max-height: 200px;
+            overflow-y: auto;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 0 0 4px 4px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            z-index: 1000;
+            display: none;
+        }
+
+        .autocomplete-list.show {
+            display: block;
+        }
+
+        .autocomplete-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .autocomplete-item:hover {
+            background-color: #0440B8;
+        }
+
+        .autocomplete-item.selected {
+            background-color: #0440B8;
+            color: white;
+        }
+
+        .autocomplete-code {
+            font-weight: bold;
+            color: var(--color-primary);
+        }
+
+        .autocomplete-name {
+            color: #666;
+            margin-left: 5px;
+        }
+
+        .autocomplete-item:hover .autocomplete-code,
+        .autocomplete-item.selected .autocomplete-code {
+            color: white;
+        }
+
+        .autocomplete-item:hover .autocomplete-name,
+        .autocomplete-item.selected .autocomplete-name {
+            color: #eee;
+        }
+
+        /* ========== ANIMACIONES ========== */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ========== NOTIFICACIONES ========== */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            min-width: 300px;
+            max-width: 500px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            z-index: 9998;
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+            border-left: 4px solid var(--color-primary);
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            border-left-color: var(--color-success);
+        }
+
+        .notification.warning {
+            border-left-color: var(--color-warning);
+        }
+
+        .notification.error {
+            border-left-color: var(--color-danger);
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.4rem;
+            }
+
+            .navbar-top {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+
+            .form-section {
+                padding: 20px;
+            }
+
+            .notification {
+                left: 20px;
+                right: 20px;
+                min-width: auto;
+            }
+            
+            .autocomplete-list {
+                max-height: 150px;
+            }
+        }
+    </style>
+</head>
+
+<body class="login-body" id="body">
+    <!-- ========== NOTIFICATION CONTAINER ========== -->
+    <div id="notificationContainer"></div>
+
+    <!-- ========== PANEL DE LOGIN ========== -->
+    <div id="loginPanel" class="login-card shadow">
+        <div class="login-header">
+            <i class="fas fa-boxes"></i>
+            <h4 class="mb-0">Portal Solicitud de Cajones</h4>
+            <small>RFID - GAB Irapuato</small>
+        </div>
+        <div class="login-body-inner">
+            <form id="loginForm">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Usuario</label>
+                    <input id="txtUsuario" class="form-control form-control-lg" placeholder="Escribe tu usuario"
+                        autocomplete="username" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Contraseña</label>
+                    <input id="txtPassword" type="password" class="form-control form-control-lg"
+                        placeholder="Escribe tu contraseña" autocomplete="current-password" required>
+                </div>
+            </form>
+            <button id="btnLogin" class="btn btn-primary w-100 btn-lg">
+                <i class="fas fa-sign-in-alt me-2"></i> Ingresar
+            </button>
+            <p id="loginError" class="text-danger mt-3 text-center fw-bold"></p>
+        </div>
+    </div>
+
+    <!-- ========== APP PRINCIPAL (OCULTA INICIALMENTE) ========== -->
+    <div id="appContainer" class="main-container">
+        <!-- Barra superior -->
+        <div class="navbar-top">
+            <div>
+                <i class="fas fa-boxes me-2"></i>
+                <strong>Solicitud de Cajones RFID - GAB</strong>
+            </div>
+            <div class="d-flex align-items-center">
+                <span class="me-3"><i class="fas fa-user-circle me-1"></i> <b id="lblUsuario"></b></span>
+                <button class="btn btn-warning btn-sm" onclick="logout()">
+                    <i class="fas fa-sign-out-alt me-1"></i> Cerrar sesión
+                </button>
+            </div>
+        </div>
+
+        <!-- Encabezado -->
+        <div class="header">
+            <div class="d-flex justify-content-center align-items-center mb-3">
+                <i class="fas fa-boxes fa-2x me-3"></i>
+                <h1>Solicitud de Cajones Armables (Shuttle Bin 330)</h1>
+            </div>
+            <p class="mb-0">Sistema de Trazabilidad - GAB Irapuato</p>
+        </div>
+
+        <!-- Información -->
+        <div class="info-box m-3">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-info-circle me-3 text-primary"></i>
+                <div>
+                    <h5 class="mb-1">Instrucciones</h5>
+                    <p class="mb-0">Complete el formulario para solicitar cajones armables. Los campos marcados con * son obligatorios. Comience a escribir en los campos de Proveedor y Rancho para ver sugerencias.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulario principal -->
+        <div class="form-section">
+            <form id="formSolicitud">
+                <div class="row">
+                    <!-- Responsable (automatico) -->
+                    <div class="col-md-12 form-group">
+                        <label for="responsable" class="form-label required">Responsable</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-user"></i></span>
+                            <input type="text" class="form-control readonly-input" id="responsable" readonly>
+                        </div>
+                        <div class="form-text">Usuario autenticado (no editable)</div>
+                    </div>
+                </div>
+
+                <div class="row mt-3">
+                    <!-- Cantidad -->
+                    <div class="col-md-4 form-group">
+                        <label for="cantidad" class="form-label required">Cantidad de Cajones</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-cubes"></i></span>
+                            <input type="number" class="form-control" id="cantidad" min="1" max="1000" value="1"
+                                required>
+                        </div>
+                    </div>
+                    
+                    <!-- Proveedor -->
+                    <div class="col-md-4 form-group">
+                        <label for="proveedor" class="form-label required">Proveedor</label>
+                        <div class="autocomplete-container">
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-truck"></i></span>
+                                <input type="text" class="form-control" id="proveedor" 
+                                       placeholder="Escriba para buscar proveedor..." 
+                                       autocomplete="off" required>
+                            </div>
+                            <div id="proveedor-suggestions" class="autocomplete-list"></div>
+                        </div>
+                        <input type="hidden" id="proveedor-clave" name="proveedorClave">
+                        <div class="form-text">Comience a escribir el nombre o clave del proveedor</div>
+                    </div>
+
+                    <!-- Rancho -->
+                    <div class="col-md-4 form-group">
+                        <label for="rancho" class="form-label required">Rancho</label>
+                        <div class="autocomplete-container">
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-map-marker-alt"></i></span>
+                                <input type="text" class="form-control" id="rancho" 
+                                       placeholder="Primero seleccione un proveedor" 
+                                       autocomplete="off" required disabled>
+                            </div>
+                            <div id="rancho-suggestions" class="autocomplete-list"></div>
+                        </div>
+                        <input type="hidden" id="rancho-clave" name="ranchoClave">
+                        <div class="form-text">Comience a escribir el nombre o clave del rancho</div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Chofer -->
+                    <div class="col-md-6 form-group">
+                        <label for="chofer" class="form-label">Chofer</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-id-card"></i></span>
+                            <input type="text" class="form-control" id="chofer"
+                                placeholder="Nombre del chofer (opcional)" maxlength="100">
+                        </div>
+                    </div>
+
+                    <!-- Plataforma -->
+                    <div class="col-md-6 form-group">
+                        <label for="plataforma" class="form-label">No. de Plataforma</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-list-ol"></i></span>
+                            <input type="text" class="form-control" id="plataforma"
+                                placeholder="Número de plataforma (opcional)" maxlength="50">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botones de acción -->
+                <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+                    <button type="button" class="btn btn-outline-secondary" id="btnLimpiar">
+                        <i class="fas fa-eraser me-2"></i>Limpiar
+                    </button>
+                    <button type="submit" class="btn btn-gab" id="btnEnviar">
+                        <i class="fas fa-paper-plane me-2"></i>Enviar Solicitud
+                    </button>
+                    <button type="button" class="btn btn-outline-primary" id="btnVerMisSolicitudes">
+                        <i class="fas fa-history me-2"></i>Ver Mis Solicitudes
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Loading -->
+        <div class="loading" id="loading">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Cargando...</span>
+            </div>
+            <p class="mt-2">Procesando solicitud...</p>
+        </div>
+
+        <!-- Alerta de éxito -->
+        <div class="alert alert-success d-none fade-in" id="successAlert" role="alert">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-check-circle fa-2x me-3"></i>
+                <div>
+                    <h5 class="alert-heading">¡Solicitud enviada exitosamente!</h5>
+                    <p class="mb-1">Folio: <strong id="folioSolicitud"></strong></p>
+                    <p class="mb-0">Puede seguir el estado de su solicitud en la aplicación móvil.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Mis Solicitudes -->
+        <div class="modal fade" id="modalMisSolicitudes" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-scrollable">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title"><i class="fas fa-history me-2"></i>Mis Solicitudes Recientes</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                            aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body p-0">
+                        <div class="table-responsive" style="max-height: 500px;">
+                            <table class="table table-hover table-sm mb-0">
+                                <thead class="table-light sticky-top" style="top: 0;">
+                                    <tr>
+                                        <th>Folio</th>
+                                        <th>Fecha</th>
+                                        <th>Cantidad</th>
+                                        <th>Proveedor</th>
+                                        <th>Rancho</th>
+                                        <th>Chofer</th>
+                                        <th>Plataforma</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodyMisSolicitudes">
+                                    <tr>
+                                        <td colspan="9" class="text-center text-muted py-4">
+                                            Cargando solicitudes...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="mt-4">
+            <p class="mb-1 text-center">© <span id="currentYear"></span> GAB Irapuato - Sistema de Trazabilidad RFID</p>
+            <p class="mb-0 text-muted small text-center">
+                <i class="fas fa-phone me-1"></i> Soporte técnico: sistemas@mrlucky.com.mx |
+                <i class="fas fa-clock ms-3 me-1"></i> Última actualización: <span id="fechaActual"></span>
+            </p>
+        </footer>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // ============================================
+        // CONFIGURACIÓN GLOBAL
+        // ============================================
+        const API_BASE_URL = 'http://189.206.160.206:82/GAB_RFID_SolicitudesAPI';
+        let token = localStorage.getItem('jwtToken');
+        let usuarioNombre = localStorage.getItem('usuarioNombre');
+        
+        // Variables para autocompletado
+        let proveedoresCache = [];
+        let ranchosCache = {};
+        let selectedProveedorIndex = -1;
+        let selectedRanchoIndex = -1;
+
+        // ============================================
+        // FUNCIONES DE UTILIDAD
+        // ============================================
+
+        // Mostrar notificación
+        function showNotification(message, type = 'info') {
+            const container = document.getElementById('notificationContainer');
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+
+            let icon = 'fa-info-circle';
+            if (type === 'success') icon = 'fa-check-circle';
+            if (type === 'error') icon = 'fa-exclamation-circle';
+            if (type === 'warning') icon = 'fa-exclamation-triangle';
+
+            notification.innerHTML = `
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <i class="fas ${icon} me-2"></i>
+                        ${message}
+                    </div>
+                    <button class="btn btn-sm btn-link text-dark" onclick="this.parentNode.parentNode.remove()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+
+            container.appendChild(notification);
+            setTimeout(() => notification.classList.add('show'), 10);
+
+            // Auto-remover después de 5 segundos
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.classList.remove('show');
+                    setTimeout(() => {
+                        if (notification.parentNode) {
+                            notification.parentNode.removeChild(notification);
+                        }
+                    }, 300);
+                }
+            }, 5000);
+        }
+
+        // Headers de autenticación
+        function getAuthHeaders() {
+            return {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            };
+        }
+
+        // Función centralizada para llamadas API
+        async function callAPI(endpoint, options = {}) {
+            try {
+                const url = `${API_BASE_URL}${endpoint}`;
+                const defaultOptions = {
+                    headers: getAuthHeaders(),
+                    credentials: 'include'
+                };
+
+                const response = await fetch(url, { ...defaultOptions, ...options });
+
+                if (response.status === 401) {
+                    logout();
+                    throw new Error('Sesión expirada. Por favor, ingrese nuevamente.');
+                }
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(errorText || `Error ${response.status}: ${response.statusText}`);
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error('Error en API:', error);
+                throw error;
+            }
+        }
+
+        // Formatear fecha
+        function formatFecha(fechaString) {
+            const fecha = new Date(fechaString);
+            return fecha.toLocaleDateString('es-MX', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // Obtener texto del estado
+        function getEstadoTexto(estatus) {
+            const estados = {
+                'S': { texto: 'Solicitada', clase: 'status-solicitada' },
+                'A': { texto: 'Aprobada', clase: 'status-aprobada' },
+                'E': { texto: 'En Tránsito', clase: 'status-transito' },
+                'C': { texto: 'Completa', clase: 'status-completa' },
+                'R': { texto: 'Recibida', clase: 'status-recibida' },
+                'P': { texto: 'Parcial', clase: 'status-parcial' }
+            };
+            return estados[estatus] || { texto: 'Desconocido', clase: 'status-solicitada' };
+        }
+
+        // ============================================
+        // AUTOCOMPLETADO
+        // ============================================
+
+        // Configurar autocompletado para proveedor
+        function configurarAutocompletadoProveedor() {
+            const inputProveedor = document.getElementById('proveedor');
+            const suggestionsContainer = document.getElementById('proveedor-suggestions');
+            
+            inputProveedor.addEventListener('input', function() {
+                const searchTerm = this.value.trim().toLowerCase();
+                selectedProveedorIndex = -1;
+                
+                if (searchTerm.length < 2) {
+                    suggestionsContainer.classList.remove('show');
+                    return;
+                }
+                
+                const filtered = proveedoresCache.filter(prov => 
+                    prov.prov_nombre.toLowerCase().includes(searchTerm) || 
+                    prov.prov_clave.toLowerCase().includes(searchTerm)
+                );
+                
+                mostrarSugerencias(suggestionsContainer, filtered, 'proveedor');
+            });
+            
+            inputProveedor.addEventListener('keydown', function(e) {
+                const suggestions = suggestionsContainer.querySelectorAll('.autocomplete-item');
+                
+                switch(e.key) {
+                    case 'ArrowDown':
+                        e.preventDefault();
+                        selectedProveedorIndex = Math.min(selectedProveedorIndex + 1, suggestions.length - 1);
+                        updateSelectedItem(suggestions, selectedProveedorIndex);
+                        break;
+                        
+                    case 'ArrowUp':
+                        e.preventDefault();
+                        selectedProveedorIndex = Math.max(selectedProveedorIndex - 1, -1);
+                        updateSelectedItem(suggestions, selectedProveedorIndex);
+                        break;
+                        
+                    case 'Enter':
+                        e.preventDefault();
+                        if (selectedProveedorIndex >= 0 && suggestions[selectedProveedorIndex]) {
+                            seleccionarProveedor(suggestions[selectedProveedorIndex]);
+                        }
+                        break;
+                        
+                    case 'Escape':
+                        suggestionsContainer.classList.remove('show');
+                        break;
+                }
+            });
+            
+            // Cerrar sugerencias al hacer clic fuera
+            document.addEventListener('click', function(e) {
+                if (!inputProveedor.contains(e.target) && !suggestionsContainer.contains(e.target)) {
+                    suggestionsContainer.classList.remove('show');
+                }
+            });
+        }
+
+        // Configurar autocompletado para rancho
+        function configurarAutocompletadoRancho() {
+            const inputRancho = document.getElementById('rancho');
+            const suggestionsContainer = document.getElementById('rancho-suggestions');
+            
+            inputRancho.addEventListener('input', function() {
+                const searchTerm = this.value.trim().toLowerCase();
+                const provClave = document.getElementById('proveedor-clave').value;
+                selectedRanchoIndex = -1;
+                
+                if (!provClave) {
+                    showNotification('Primero seleccione un proveedor', 'warning');
+                    suggestionsContainer.classList.remove('show');
+                    return;
+                }
+                
+                if (searchTerm.length < 2) {
+                    suggestionsContainer.classList.remove('show');
+                    return;
+                }
+                
+                const ranchos = ranchosCache[provClave] || [];
+                const filtered = ranchos.filter(rancho => 
+                    rancho.rch_nombre.toLowerCase().includes(searchTerm) || 
+                    rancho.rch_clave.toLowerCase().includes(searchTerm)
+                );
+                
+                mostrarSugerencias(suggestionsContainer, filtered, 'rancho');
+            });
+            
+            inputRancho.addEventListener('keydown', function(e) {
+                const suggestions = suggestionsContainer.querySelectorAll('.autocomplete-item');
+                
+                switch(e.key) {
+                    case 'ArrowDown':
+                        e.preventDefault();
+                        selectedRanchoIndex = Math.min(selectedRanchoIndex + 1, suggestions.length - 1);
+                        updateSelectedItem(suggestions, selectedRanchoIndex);
+                        break;
+                        
+                    case 'ArrowUp':
+                        e.preventDefault();
+                        selectedRanchoIndex = Math.max(selectedRanchoIndex - 1, -1);
+                        updateSelectedItem(suggestions, selectedRanchoIndex);
+                        break;
+                        
+                    case 'Enter':
+                        e.preventDefault();
+                        if (selectedRanchoIndex >= 0 && suggestions[selectedRanchoIndex]) {
+                            seleccionarRancho(suggestions[selectedRanchoIndex]);
+                        }
+                        break;
+                        
+                    case 'Escape':
+                        suggestionsContainer.classList.remove('show');
+                        break;
+                }
+            });
+            
+            // Cerrar sugerencias al hacer clic fuera
+            document.addEventListener('click', function(e) {
+                if (!inputRancho.contains(e.target) && !suggestionsContainer.contains(e.target)) {
+                    suggestionsContainer.classList.remove('show');
+                }
+            });
+        }
+
+        // Mostrar sugerencias en el contenedor
+        function mostrarSugerencias(container, items, tipo) {
+            container.innerHTML = '';
+            
+            if (items.length === 0) {
+                container.innerHTML = '<div class="autocomplete-item text-muted">No se encontraron resultados</div>';
+                container.classList.add('show');
+                return;
+            }
+            
+            items.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'autocomplete-item';
+                div.dataset.index = index;
+                div.dataset.clave = tipo === 'proveedor' ? item.prov_clave : item.rch_clave;
+                div.dataset.nombre = tipo === 'proveedor' ? item.prov_nombre : item.rch_nombre;
+                
+                div.innerHTML = `
+                    <span class="autocomplete-code">${tipo === 'proveedor' ? item.prov_clave : item.rch_clave}</span>
+                    <span class="autocomplete-name">${tipo === 'proveedor' ? item.prov_nombre.trim() : item.rch_nombre.trim()}</span>
+                `;
+                
+                div.addEventListener('click', () => {
+                    if (tipo === 'proveedor') {
+                        seleccionarProveedor(div);
+                    } else {
+                        seleccionarRancho(div);
+                    }
+                });
+                
+                container.appendChild(div);
+            });
+            
+            container.classList.add('show');
+        }
+
+        // Actualizar elemento seleccionado con flechas
+        function updateSelectedItem(items, index) {
+            items.forEach(item => item.classList.remove('selected'));
+            if (index >= 0 && items[index]) {
+                items[index].classList.add('selected');
+                items[index].scrollIntoView({ block: 'nearest' });
+            }
+        }
+
+        // Seleccionar proveedor
+        function seleccionarProveedor(element) {
+            const clave = element.dataset.clave;
+            const nombre = element.dataset.nombre;
+            
+            document.getElementById('proveedor').value = `${clave} - ${nombre}`;
+            document.getElementById('proveedor-clave').value = clave;
+            document.getElementById('proveedor-suggestions').classList.remove('show');
+            
+            // Habilitar y limpiar campo rancho
+            document.getElementById('rancho').disabled = false;
+            document.getElementById('rancho').value = '';
+            document.getElementById('rancho').placeholder = 'Escriba para buscar rancho...';
+            document.getElementById('rancho-clave').value = '';
+            
+            // Cargar ranchos para este proveedor
+            cargarRanchosPorProveedor(clave);
+            
+            showNotification(`Proveedor seleccionado: ${nombre}`, 'success');
+        }
+
+        // Seleccionar rancho
+        function seleccionarRancho(element) {
+            const clave = element.dataset.clave;
+            const nombre = element.dataset.nombre;
+            
+            document.getElementById('rancho').value = `${clave} - ${nombre}`;
+            document.getElementById('rancho-clave').value = clave;
+            document.getElementById('rancho-suggestions').classList.remove('show');
+            
+            showNotification(`Rancho seleccionado: ${nombre}`, 'success');
+        }
+
+        // ============================================
+        // INICIALIZACIÓN
+        // ============================================
+        document.addEventListener('DOMContentLoaded', function () {
+            // Configurar fecha actual
+            document.getElementById('fechaActual').textContent = new Date().toLocaleDateString('es-MX');
+            document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+            // Evento para login
+            document.getElementById('btnLogin').addEventListener('click', login);
+
+            // Permitir login con Enter
+            document.getElementById('txtPassword').addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') login();
+            });
+
+            // Si hay token, verificar y mostrar app
+            if (token && usuarioNombre) {
+                verificarSesion();
+            }
+        });
+
+        // ============================================
+        // AUTENTICACIÓN
+        // ============================================
+        async function verificarSesion() {
+            try {
+                await callAPI('/api/proveedores');
+                mostrarApp();
+            } catch (error) {
+                console.warn('Sesión inválida:', error);
+                localStorage.removeItem('jwtToken');
+                localStorage.removeItem('usuarioNombre');
+                token = null;
+                usuarioNombre = null;
+            }
+        }
+
+        async function login() {
+            const usuario = document.getElementById('txtUsuario').value.trim();
+            const password = document.getElementById('txtPassword').value.trim();
+            const errorDiv = document.getElementById('loginError');
+
+            if (!usuario || !password) {
+                errorDiv.textContent = 'Usuario y contraseña son requeridos';
+                return;
+            }
+
+            errorDiv.textContent = '';
+
+            const btn = document.getElementById('btnLogin');
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Ingresando...';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ Usuario: usuario, Password: password })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Credenciales inválidas');
+                }
+
+                const data = await response.json();
+                token = data.token;
+                usuarioNombre = data.usuario;
+                localStorage.setItem('jwtToken', token);
+                localStorage.setItem('usuarioNombre', usuarioNombre);
+
+                mostrarApp();
+                showNotification('¡Bienvenido!', 'success');
+
+            } catch (error) {
+                errorDiv.textContent = error.message || 'Error de conexión';
+                console.error('Error en login:', error);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('jwtToken');
+            localStorage.removeItem('usuarioNombre');
+            token = null;
+            usuarioNombre = null;
+            location.reload();
+        }
+
+        // ============================================
+        // APP PRINCIPAL
+        // ============================================
+        function mostrarApp() {
+            document.body.className = 'app-body';
+            document.getElementById('lblUsuario').textContent = usuarioNombre;
+            document.getElementById('responsable').value = usuarioNombre;
+            document.getElementById('loginPanel').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'block';
+
+            // Cargar datos iniciales
+            cargarProveedores();
+
+            // Configurar eventos
+            document.getElementById('btnLimpiar').addEventListener('click', limpiarFormulario);
+            document.getElementById('btnVerMisSolicitudes').addEventListener('click', mostrarModalMisSolicitudes);
+            document.getElementById('formSolicitud').addEventListener('submit', enviarSolicitud);
+            // REMOVER: document.getElementById('proveedor').addEventListener('change', cargarRanchosPorProveedor);
+        }
+
+        // ============================================
+        // CARGA DE DATOS
+        // ============================================
+        async function cargarProveedores() {
+            try {
+                const proveedorInput = document.getElementById('proveedor');
+                proveedorInput.placeholder = 'Buscando proveedores...';
+                
+                const data = await callAPI('/api/proveedores');
+                proveedoresCache = data;
+                
+                proveedorInput.placeholder = 'Escriba para buscar proveedor...';
+                
+                // Configurar autocompletado después de cargar los datos
+                configurarAutocompletadoProveedor();
+                configurarAutocompletadoRancho();
+                
+            } catch (error) {
+                console.error('Error cargando proveedores:', error);
+                showNotification('Error al cargar proveedores', 'error');
+                document.getElementById('proveedor').placeholder = 'Error al cargar';
+            }
+        }
+
+        async function cargarRanchosPorProveedor(provClave) {
+            const ranchoInput = document.getElementById('rancho');
+            
+            if (!provClave) {
+                ranchoInput.disabled = true;
+                ranchoInput.placeholder = 'Primero seleccione un proveedor';
+                return;
+            }
+            
+            // Usar cache si existe
+            if (ranchosCache[provClave]) {
+                return;
+            }
+            
+            try {
+                ranchoInput.disabled = true;
+                ranchoInput.placeholder = 'Cargando ranchos...';
+                
+                const data = await callAPI(`/api/ranchos?provClave=${encodeURIComponent(provClave)}`);
+                ranchosCache[provClave] = data;
+                
+                ranchoInput.disabled = false;
+                ranchoInput.placeholder = 'Escriba para buscar rancho...';
+                
+            } catch (error) {
+                console.error('Error cargando ranchos:', error);
+                ranchoInput.placeholder = 'Error al cargar ranchos';
+                showNotification('Error al cargar ranchos', 'error');
+            }
+        }
+
+        // ============================================
+        // FORMULARIO DE SOLICITUD
+        // ============================================
+        async function enviarSolicitud(event) {
+            event.preventDefault();
+
+            if (!validarFormulario()) return;
+
+            const btnEnviar = document.getElementById('btnEnviar');
+            const loading = document.getElementById('loading');
+
+            const solicitud = {
+                Responsable: document.getElementById('responsable').value,
+                Cantidad: parseInt(document.getElementById('cantidad').value),
+                ProvClave: document.getElementById('proveedor-clave').value,
+                RanClave: document.getElementById('rancho-clave').value,
+                Chofer: document.getElementById('chofer').value.trim() || null,
+                NoPlataforma: document.getElementById('plataforma').value.trim() || null
+            };
+
+            btnEnviar.disabled = true;
+            loading.classList.add('active');
+
+            try {
+                const resultado = await callAPI('/api/solicitudes/nueva', {
+                    method: 'POST',
+                    body: JSON.stringify(solicitud)
+                });
+
+                if (resultado.success) {
+                    const folio = resultado.data?.FolioGenerado;
+
+                    // Mostrar éxito
+                    document.getElementById('folioSolicitud').textContent = folio;
+                    document.getElementById('successAlert').classList.remove('d-none');
+
+                    // Limpiar formulario
+                    limpiarFormulario();
+
+                    // Ocultar alerta después de 8 segundos
+                    setTimeout(() => {
+                        document.getElementById('successAlert').classList.add('d-none');
+                    }, 8000);
+
+                    showNotification('Solicitud creada exitosamente', 'success');
+
+                } else {
+                    throw new Error(resultado.message || 'Error al crear la solicitud');
+                }
+
+            } catch (error) {
+                console.error('Error enviando solicitud:', error);
+                showNotification(`Error: ${error.message}`, 'error');
+            } finally {
+                btnEnviar.disabled = false;
+                loading.classList.remove('active');
+            }
+        }
+
+        function validarFormulario() {
+            const cantidad = document.getElementById('cantidad').value;
+            const provClave = document.getElementById('proveedor-clave').value;
+            const ranClave = document.getElementById('rancho-clave').value;
+
+            let isValid = true;
+
+            // Limpiar errores previos
+            document.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+
+            if (!cantidad || cantidad < 1 || cantidad > 1000) {
+                mostrarErrorCampo('cantidad', 'La cantidad debe ser entre 1 y 1000 cajones');
+                isValid = false;
+            }
+
+            if (!provClave) {
+                mostrarErrorCampo('proveedor', 'Seleccione un proveedor válido de la lista');
+                isValid = false;
+            }
+
+            if (!ranClave) {
+                mostrarErrorCampo('rancho', 'Seleccione un rancho válido de la lista');
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        function mostrarErrorCampo(campoId, mensaje) {
+            const campo = document.getElementById(campoId);
+            campo.classList.add('is-invalid');
+
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'invalid-feedback d-block';
+            errorDiv.textContent = mensaje;
+
+            const parent = campo.parentNode;
+            if (parent.classList.contains('input-group')) {
+                parent.parentNode.appendChild(errorDiv);
+            } else {
+                parent.appendChild(errorDiv);
+            }
+        }
+
+        function limpiarFormulario() {
+            document.getElementById('formSolicitud').reset();
+            document.getElementById('responsable').value = usuarioNombre;
+            document.getElementById('proveedor-clave').value = '';
+            document.getElementById('rancho-clave').value = '';
+            document.getElementById('rancho').placeholder = 'Primero seleccione un proveedor';
+            document.getElementById('rancho').disabled = true;
+            
+            // Limpiar sugerencias
+            document.getElementById('proveedor-suggestions').classList.remove('show');
+            document.getElementById('rancho-suggestions').classList.remove('show');
+            
+            // Limpiar errores
+            document.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+            document.querySelectorAll('.invalid-feedback').forEach(el => el.remove());
+        }
+
+        // ============================================
+        // MODAL DE MIS SOLICITUDES
+        // ============================================
+        async function mostrarModalMisSolicitudes() {
+            const modal = new bootstrap.Modal(document.getElementById('modalMisSolicitudes'));
+            modal.show();
+
+            await cargarMisSolicitudes();
+        }
+
+        async function cargarMisSolicitudes() {
+            const tbody = document.getElementById('tbodyMisSolicitudes');
+
+            try {
+                tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-4">Cargando...</td></tr>';
+
+                const solicitudes = await callAPI('/api/mis-solicitudes');
+
+                if (solicitudes.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-4">No hay solicitudes registradas</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = '';
+
+                solicitudes.forEach(sol => {
+                    const estado = getEstadoTexto(sol.estatus || 'S');
+                    const fechaFormateada = sol.fechaSolicitud ? formatFecha(sol.fechaSolicitud) : 'N/A';
+
+                    const tr = document.createElement('tr');
+                    tr.className = 'fade-in';
+                    tr.innerHTML = `
+                <td class="fw-bold">${sol.folio || 'N/A'}</td>
+                <td>${fechaFormateada}</td>
+                <td>${sol.cantidadSolicitada || 'N/A'}</td>
+                <td>${sol.provNombre || sol.provClave || 'N/A'}</td>
+                <td>${sol.ranNombre || sol.ranClave || 'N/A'}</td>
+                <td class="editable ${!sol.chofer ? 'edicion-activa' : ''}" 
+                    data-id="${sol.idSolicitud}" 
+                    data-campo="Chofer"
+                    data-estatus="${sol.estatus || 'S'}"
+                    ondblclick="habilitarEdicion(this)">
+                    <span class="valor-texto">${sol.chofer || '<em class="text-muted">Sin asignar</em>'}</span>
+                    <input type="text" class="form-control form-control-sm d-none" 
+                           value="${sol.chofer || ''}"
+                           onblur="guardarEdicion(this, ${sol.idSolicitud}, 'Chofer')"
+                           onkeypress="if(event.key==='Enter') this.blur();">
+                </td>
+                <td class="editable ${!sol.noPlataforma ? 'edicion-activa' : ''}" 
+                    data-id="${sol.idSolicitud}" 
+                    data-campo="NoPlataforma"
+                    data-estatus="${sol.estatus || 'S'}"
+                    ondblclick="habilitarEdicion(this)">
+                    <span class="valor-texto">${sol.noPlataforma || '<em class="text-muted">Sin asignar</em>'}</span>
+                    <input type="text" class="form-control form-control-sm d-none" 
+                           value="${sol.noPlataforma || ''}"
+                           onblur="guardarEdicion(this, ${sol.idSolicitud}, 'NoPlataforma')"
+                           onkeypress="if(event.key==='Enter') this.blur();">
+                </td>
+                <td><span class="status-badge ${estado.clase}">${estado.texto}</span></td>
+                <td>
+                    <button class="btn btn-sm btn-outline-info" onclick="verDetalleSolicitud(${sol.idSolicitud})" 
+                            title="Ver detalles">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </td>
+            `;
+                    tbody.appendChild(tr);
+                });
+
+            } catch (error) {
+                console.error('Error cargando solicitudes:', error);
+                tbody.innerHTML = '<tr><td colspan="9" class="text-center text-danger py-4">Error al cargar las solicitudes</td></tr>';
+                showNotification('Error al cargar las solicitudes', 'error');
+            }
+        }
+
+        function habilitarEdicion(celda) {
+            // Solo permitir edición si la solicitud está en estado 'S' (Solicitada)
+            const estado = celda.getAttribute('data-estatus');
+            if (estado !== 'S') {
+                showNotification('Solo se pueden editar solicitudes en estado "Solicitada"', 'warning');
+                return;
+            }
+            
+            const input = celda.querySelector('input');
+            const span = celda.querySelector('.valor-texto');
+            input.classList.remove('d-none');
+            span.classList.add('d-none');
+            input.focus();
+            input.select();
+        }
+
+        async function guardarEdicion(input, idSolicitud, campo) {
+            const valor = input.value.trim();
+            const celda = input.closest('td');
+            const span = celda.querySelector('.valor-texto');
+
+            // Guardar valor original por si hay error
+            const valorOriginal = span.innerHTML;
+
+            try {
+                const resultado = await callAPI(`/api/solicitudes/${idSolicitud}`, {
+                    method: 'PUT',
+                    body: JSON.stringify({
+                        Campo: campo,
+                        Valor: valor
+                    })
+                });
+
+                if (resultado.success) {
+                    // Actualizar UI
+                    span.innerHTML = valor || '<em class="text-muted">Sin asignar</em>';
+
+                    if (!valor) {
+                        celda.classList.add('edicion-activa');
+                    } else {
+                        celda.classList.remove('edicion-activa');
+                    }
+
+                    // Feedback visual
+                    const check = document.createElement('i');
+                    check.className = 'fas fa-check text-success ms-2';
+                    celda.appendChild(check);
+                    setTimeout(() => check.remove(), 2000);
+
+                    showNotification('Campo actualizado correctamente', 'success');
+                } else {
+                    throw new Error(resultado.message);
+                }
+
+            } catch (error) {
+                console.error('Error guardando edición:', error);
+                showNotification(`Error: ${error.message}`, 'error');
+
+                // Revertir a valor original
+                span.innerHTML = valorOriginal;
+            } finally {
+                input.classList.add('d-none');
+                span.classList.remove('d-none');
+            }
+        }
+
+        async function verDetalleSolicitud(idSolicitud) {
+            try {
+                const solicitud = await callAPI(`/api/solicitudes/${idSolicitud}`);
+
+                const estado = getEstadoTexto(solicitud.estatus);
+                const fechaFormateada = solicitud.fechaSolicitud ? formatFecha(solicitud.fechaSolicitud) : 'N/A';
+
+                let logHtml = '';
+                try {
+                    const logs = await callAPI(`/api/solicitudes/${idSolicitud}/log`);
+                    if (logs && logs.length > 0) {
+                        logHtml = '<h6 class="mt-3 mb-2">Historial de cambios:</h6><div class="small">';
+                        logs.forEach(log => {
+                            const fechaLog = log.fechaCambio ? formatFecha(log.fechaCambio) : 'N/A';
+                            const estadoAnterior = log.estatusAnterior ? getEstadoTexto(log.estatusAnterior).texto : 'N/A';
+                            const estadoNuevo = getEstadoTexto(log.estatusNuevo).texto;
+                            logHtml += `<div class="border-bottom py-1">
+                        <strong>${fechaLog}</strong>: ${estadoAnterior} → ${estadoNuevo}
+                        ${log.comentarios ? `<br><em>${log.comentarios}</em>` : ''}
+                    </div>`;
+                        });
+                        logHtml += '</div>';
+                    }
+                } catch (logError) {
+                    console.warn('No se pudo cargar el log:', logError);
+                }
+
+                const detalles = `
+            <div class="modal fade" id="modalDetalleSolicitud" tabindex="-1">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header bg-primary text-white">
+                            <h5 class="modal-title"><i class="fas fa-file-alt me-2"></i>Detalles de Solicitud</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>Folio:</strong> ${solicitud.folio || 'N/A'}</p>
+                                    <p><strong>Fecha:</strong> ${fechaFormateada}</p>
+                                    <p><strong>Estado:</strong> <span class="status-badge ${estado.clase}">${estado.texto}</span></p>
+                                    <p><strong>Cantidad Solicitada:</strong> ${solicitud.cantidadSolicitada || '0'}</p>
+                                    <p><strong>Cantidad Asignada:</strong> ${solicitud.cantidadAsignada || '0'}</p>
+                                    <p><strong>Cantidad Entregada:</strong> ${solicitud.cantidadEntregada || '0'}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>Responsable:</strong> ${solicitud.responsable || 'N/A'}</p>
+                                    <p><strong>Proveedor:</strong> ${solicitud.provNombre || solicitud.provClave || 'N/A'}</p>
+                                    <p><strong>Rancho:</strong> ${solicitud.ranNombre || solicitud.ranClave || 'N/A'}</p>
+                                    <p><strong>Chofer:</strong> ${solicitud.chofer || 'Sin asignar'}</p>
+                                    <p><strong>Plataforma:</strong> ${solicitud.noPlataforma || 'Sin asignar'}</p>
+                                    <p><strong>Usuario:</strong> ${solicitud.usuarioSolicita || 'N/A'}</p>
+                                </div>
+                            </div>
+                            ${logHtml}
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+                // Remover modal existente si hay
+                const modalExistente = document.getElementById('modalDetalleSolicitud');
+                if (modalExistente) modalExistente.remove();
+
+                // Agregar nuevo modal al body
+                document.body.insertAdjacentHTML('beforeend', detalles);
+
+                // Mostrar modal
+                const modal = new bootstrap.Modal(document.getElementById('modalDetalleSolicitud'));
+                modal.show();
+
+            } catch (error) {
+                console.error('Error cargando detalles:', error);
+                showNotification('Error al cargar los detalles', 'error');
+            }
+        }
+
+        // ============================================
+        // FUNCIONES GLOBALES
+        // ============================================
+        window.logout = logout;
+        window.habilitarEdicion = habilitarEdicion;
+        window.guardarEdicion = guardarEdicion;
+        window.verDetalleSolicitud = verDetalleSolicitud;
+    </script>
+</body>
+</html>
