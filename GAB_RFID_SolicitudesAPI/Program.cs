@@ -1,5 +1,6 @@
 ﻿using Dapper;
 using GAB_RFID_SolicitudesAPI;
+using GAB_RFID_SolicitudesAPI.Helpers;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
@@ -123,20 +124,26 @@ app.MapPost("/api/login", async (LoginRequest login, SqlConnection conn, IConfig
 {
     try
     {
-        var sql = @"SELECT TOP 1 usuario, Ubicacion, PortalWeb
-                    FROM Tb_RFID_Usuarios 
-                    WHERE usuario = @usuario 
-                      AND password = @password
+        var sql = @"SELECT TOP 1 usuario, password_hash, Ubicacion, PortalWeb
+                    FROM Tb_RFID_Usuarios
+                    WHERE usuario = @usuario
                       AND idEstatus = 1
                       AND PortalWeb = 1";
 
         var user = await conn.QueryFirstOrDefaultAsync<dynamic>(sql, new
         {
-            usuario = login.Usuario,
-            password = login.Password
+            usuario = login.Usuario
         });
 
         if (user == null)
+            return Results.Unauthorized();
+
+        // Verificar contraseña con hash
+        string passwordHash = user.password_hash?.ToString() ?? "";
+        if (string.IsNullOrEmpty(passwordHash))
+            return Results.Unauthorized();
+
+        if (!PasswordHelper.VerifyPassword(login.Password, passwordHash))
             return Results.Unauthorized();
 
         var claims = new[]
